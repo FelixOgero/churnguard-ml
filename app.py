@@ -148,9 +148,15 @@ input_df = user_input()
 # Encode input same as training
 full_df = pd.concat([df.drop(columns=["customerID", "Churn"]), input_df], axis=0)
 full_encoded = pd.get_dummies(full_df, drop_first=True)
+
+# Take the last row (the input) and align with training columns
 input_processed = full_encoded.tail(1)
+input_processed = input_processed.reindex(columns=X.columns, fill_value=0)
+
+# Scale with the fitted scaler
 input_scaled = scaler.transform(input_processed)
 
+# Prediction
 prediction = model.predict(input_scaled)[0]
 prob = model.predict_proba(input_scaled)[0][1]
 
